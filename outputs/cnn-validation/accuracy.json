@@ -1,0 +1,96 @@
+{
+  "photos": 13,
+  "unique_photos": 12,
+  "method": "leave-one-out; same classifier weights in each fold; no full-frame fallback for CNN",
+  "model_sha256": "03f550c6b406fda8bf54bd8327815f6c7e2edd98cea02348c93d879254366587",
+  "summary": {
+    "full_frame": {
+      "matches": 9,
+      "scored": 10,
+      "accuracy_pct": 90.0,
+      "recognized_photos": 9,
+      "held_for_review_without_reference": 2
+    },
+    "cnn_regions": {
+      "matches": 9,
+      "scored": 10,
+      "accuracy_pct": 90.0,
+      "recognized_photos": 9,
+      "held_for_review_without_reference": 2
+    }
+  },
+  "results": [
+    {
+      "photo_id": "1-1",
+      "expected_km": 30357,
+      "full_frame_km": 30357.0,
+      "cnn_regions_km": 30357.0
+    },
+    {
+      "photo_id": "10-1",
+      "expected_km": 57426,
+      "full_frame_km": 57426.0,
+      "cnn_regions_km": 57426.0
+    },
+    {
+      "photo_id": "11-1",
+      "expected_km": null,
+      "full_frame_km": null,
+      "cnn_regions_km": null
+    },
+    {
+      "photo_id": "12-1",
+      "expected_km": 136028,
+      "full_frame_km": 136028.0,
+      "cnn_regions_km": 136028.0
+    },
+    {
+      "photo_id": "13-1",
+      "expected_km": 38100,
+      "full_frame_km": 38100.0,
+      "cnn_regions_km": 38100.0
+    },
+    {
+      "photo_id": "15-1",
+      "expected_km": 78019,
+      "full_frame_km": 78019.0,
+      "cnn_regions_km": 78019.0
+    },
+    {
+      "photo_id": "2-1",
+      "expected_km": 4640,
+      "full_frame_km": 4640.0,
+      "cnn_regions_km": 4640.0
+    },
+    {
+      "photo_id": "3-1",
+      "expected_km": 51728,
+      "full_frame_km": null,
+      "cnn_regions_km": null
+    },
+    {
+      "photo_id": "5-1",
+      "expected_km": null,
+      "full_frame_km": null,
+      "cnn_regions_km": null
+    },
+    {
+      "photo_id": "6-1",
+      "expected_km": 4461,
+      "full_frame_km": 4461.0,
+      "cnn_regions_km": 4461.0
+    },
+    {
+      "photo_id": "7-1",
+      "expected_km": 147963,
+      "full_frame_km": 147963.0,
+      "cnn_regions_km": 147963.0
+    },
+    {
+      "photo_id": "9-1",
+      "expected_km": 57472,
+      "full_frame_km": 57472.0,
+      "cnn_regions_km": 57472.0
+    }
+  ]
+}

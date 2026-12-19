@@ -1,0 +1,220 @@
+[
+  {
+    "name": "find_vehicles",
+    "description": "차량 이름이나 번호로 요청자가 조회할 수 있는 법인차량을 찾는다. 운행일지를 등록할 차량 식별자를 확인할 때 사용한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "description": "사용자가 제공한 차량명 또는 차량번호" }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_available_vehicles",
+    "description": "요청한 이용 시간 전체에 걸쳐 예약할 수 있는 차량을 조회한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "start_at": { "type": "string", "format": "date-time", "description": "이용 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "이용 종료 시각" }
+      },
+      "required": ["start_at", "end_at"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_my_reservations",
+    "description": "요청자 본인의 예약을 조회한다. 예약번호가 있으면 그 예약만 조회한다. 예약번호와 기간을 생략하면 종료 예정 시각이 아직 지나지 않은 예약을 조회한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "reservation_id": { "type": "string", "minLength": 1, "description": "조회할 예약번호" },
+        "start_at": { "type": "string", "format": "date-time", "description": "조회 기간의 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "조회 기간의 종료 시각" },
+        "status": { "type": "string", "enum": ["booked", "cancelled", "completed"], "description": "예약 상태 필터" }
+      },
+      "dependentRequired": {
+        "start_at": ["end_at"],
+        "end_at": ["start_at"]
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_reservation",
+    "description": "요청자 명의로 선택한 차량을 예약한다. 저장 시 차량 이용 가능 여부를 다시 확인한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "vehicle_id": { "type": "string", "minLength": 1, "description": "도구에서 확인한 차량 식별자" },
+        "start_at": { "type": "string", "format": "date-time", "description": "이용 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "이용 종료 시각" },
+        "purpose": { "type": "string", "minLength": 1, "description": "사용자가 제공한 예약 목적" }
+      },
+      "required": ["vehicle_id", "start_at", "end_at"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cancel_reservation",
+    "description": "요청자 본인의 지정 예약을 취소한다. 현재 상태 및 취소 가능 여부는 운영 시스템이 확인한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "reservation_id": { "type": "string", "minLength": 1, "description": "취소할 예약번호" }
+      },
+      "required": ["reservation_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_odometer_photo",
+    "description": "앱에 연결된 출발 또는 도착 계기판 사진의 총 누적거리(ODO)와 단위를 판독한다. 판독이 확실하면 운행일지 등록에 사용할 판독 식별자를 반환한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "photo_id": { "type": "string", "minLength": 1, "description": "앱이 현재 운행에 연결한 사진 식별자" }
+      },
+      "required": ["photo_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "record_trip",
+    "description": "요청자 본인의 운행일지를 등록한다. 사진으로 등록할 때는 같은 운행의 출발·도착 판독 식별자를 전달한다. 명시적인 수기 요청에는 두 계기판 값(km)을 전달한다. 이동거리는 도구에서 계산한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "reservation_id": { "type": "string", "minLength": 1, "description": "운행과 연결할 예약번호" },
+        "vehicle_id": { "type": "string", "minLength": 1, "description": "도구에서 확인한 차량 식별자" },
+        "actual_start_at": { "type": "string", "format": "date-time", "description": "앱에 출발 시각이 기록되지 않은 경우 사용자가 확인한 실제 출발 시각" },
+        "actual_end_at": { "type": "string", "format": "date-time", "description": "앱에 도착 시각이 기록되지 않은 경우 사용자가 확인한 실제 도착 시각" },
+        "origin": { "type": "string", "minLength": 1, "description": "출발지" },
+        "waypoint": { "type": "string", "minLength": 1, "description": "확인된 경유지" },
+        "destination": { "type": "string", "minLength": 1, "description": "도착지" },
+        "purpose": { "type": "string", "minLength": 1, "description": "실제 운행 목적" },
+        "project_name": { "type": "string", "minLength": 1, "description": "사용자가 확인하거나 앱에서 선택한 프로젝트명" },
+        "start_reading_id": { "type": "string", "minLength": 1, "description": "출발 사진의 판독 식별자" },
+        "end_reading_id": { "type": "string", "minLength": 1, "description": "도착 사진의 판독 식별자" },
+        "odometer_start_km": { "type": "number", "minimum": 0, "description": "수기 입력으로 받은 출발 시 계기판 누적거리(km)" },
+        "odometer_end_km": { "type": "number", "minimum": 0, "description": "수기 입력으로 받은 도착 시 계기판 누적거리(km)" }
+      },
+      "anyOf": [
+        { "required": ["reservation_id"] },
+        { "required": ["vehicle_id"] }
+      ],
+      "oneOf": [
+        {
+          "required": ["start_reading_id", "end_reading_id"],
+          "not": {
+            "anyOf": [
+              { "required": ["odometer_start_km"] },
+              { "required": ["odometer_end_km"] }
+            ]
+          }
+        },
+        {
+          "required": ["odometer_start_km", "odometer_end_km"],
+          "not": {
+            "anyOf": [
+              { "required": ["start_reading_id"] },
+              { "required": ["end_reading_id"] }
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "request_odometer_review",
+    "description": "현재 운행의 최신 사진 판독 또는 거리 계산 오류를 P&C 검토 대상으로 접수한다. 오류 내역은 운영 시스템에서 확인하며 이미 대기 중인 검토가 있으면 그 건을 반환한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "trip_context_id": { "type": "string", "minLength": 1, "description": "앱이 전달한 현재 운행 식별자" }
+      },
+      "required": ["trip_context_id"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_odometer_reviews",
+    "description": "P&C 권한 범위의 계기판 판독 검토를 조회한다. 검토 번호를 생략하면 처리 대기 중인 건을 조회한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "review_id": { "type": "string", "minLength": 1, "description": "확인할 검토 번호" }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "resolve_odometer_review",
+    "description": "P&C 관리자가 확인한 누적거리로 대기 중인 사진 검토를 완료하고 운행일지를 등록한다. 운영 시스템에서 권한, 검토 버전, 실제 운행 정보, 두 누적값을 검증한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "review_id": { "type": "string", "minLength": 1, "description": "완료할 검토 번호" },
+        "review_revision": { "type": "string", "minLength": 1, "description": "최신 검토 응답의 버전" },
+        "odometer_start": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$", "description": "관리자가 확인한 출발 누적거리" },
+        "odometer_end": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,3})?$", "description": "관리자가 확인한 도착 누적거리" },
+        "unit": { "type": "string", "enum": ["km", "mi"], "description": "관리자가 확인한 두 누적거리의 공통 단위" },
+        "actual_start_at": { "type": "string", "format": "date-time", "description": "운행 문맥에 누락되어 관리자가 확인한 실제 출발 시각" },
+        "actual_end_at": { "type": "string", "format": "date-time", "description": "운행 문맥에 누락되어 관리자가 확인한 실제 도착 시각" }
+      },
+      "required": ["review_id", "review_revision", "odometer_start", "odometer_end", "unit"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_my_trip_logs",
+    "description": "요청자 본인의 운행일지를 조회한다. 기간을 생략하면 업무 시간대 기준 이번 달에 출발한 기록을 조회한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "start_at": { "type": "string", "format": "date-time", "description": "조회 기간의 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "조회 기간의 종료 시각" }
+      },
+      "dependentRequired": {
+        "start_at": ["end_at"],
+        "end_at": ["start_at"]
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_managed_trip_logs",
+    "description": "P&C 운행기록 조회 권한이 있는 요청자의 관리 범위 내 기록을 조회한다. 기간을 생략하면 업무 시간대 기준 이번 달에 출발한 기록을 조회한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "start_at": { "type": "string", "format": "date-time", "description": "조회 기간의 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "조회 기간의 종료 시각" },
+        "vehicle_id": { "type": "string", "minLength": 1, "description": "도구에서 확인한 차량 식별자" }
+      },
+      "dependentRequired": {
+        "start_at": ["end_at"],
+        "end_at": ["start_at"]
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "export_trip_log_workbook",
+    "description": "로그인 세션의 권한 범위에 있는 확정 기록을 회사 지정 법인 운행기록부 또는 개인차량 정산 엑셀로 출력한다. 양식을 생략하면 기존 법인 운행기록부를 출력한다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "start_at": { "type": "string", "format": "date-time", "description": "출력 기간의 시작 시각" },
+        "end_at": { "type": "string", "format": "date-time", "description": "출력 기간의 종료 시각" },
+        "form": { "type": "string", "enum": ["corporate", "personal"], "description": "법인차량 운행기록부 또는 개인차량 경비 정산 양식" },
+        "vehicle_id": { "type": "string", "minLength": 1, "description": "출력 대상 차량을 한 대로 제한하는 경우의 차량 식별자" }
+      },
+      "required": ["start_at", "end_at"],
+      "additionalProperties": false
+    }
+  }
+]
